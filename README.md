@@ -1,8 +1,9 @@
 # Restreamer Woody
 
 Uitbreiding van de bestaande datarhei Restreamer UI en Core voor circa 13
-Reolink-/Axis-camera’s, één hoofdstream met 1 groot + 5 kleine beelden, automatische
-camerawissels, blijvende camerablokkeringen en optionele Twitch-/YouTube-chatregie.
+Reolink-/Axis-camera’s, één hoofdstream met maximaal zes cameravakken, een vrije
+scène-editor, overlays, een audiomixer, blijvende camerablokkeringen en optionele
+Twitch- en YouTube-meldingen en chatregie.
 OBS is niet nodig. Bestaande kanalen en publicatiebestemmingen blijven beschikbaar.
 
 ```sh
@@ -11,9 +12,10 @@ docker compose up -d --build
 ```
 
 Open `http://localhost:8080/ui/`, log in met de lokale `.env`-gegevens en kies
-**Regie** in het hoofdmenu. Begin met een proefinstallatie voordat je bestaande
+**Studio** op de hoofdpagina. Begin met een proefinstallatie voordat je bestaande
 uitzendingen overzet.
 
+- [Scènes, media, noodknoppen en meldingen](docs/STUDIO.md)
 - [Installatie, bestaande volumes en hardware](docs/INSTALL.md)
 - [Twitch-/YouTube-accountkoppeling en chatcommando’s](docs/CHATBOT.md)
 - [Tests en acceptatie op locatie](docs/TESTING.md)

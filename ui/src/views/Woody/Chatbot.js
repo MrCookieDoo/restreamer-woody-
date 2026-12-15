@@ -107,6 +107,12 @@ export default function Chatbot({ restreamer }) {
 									onChange={(e) => change('youtube_channel', e.target.value)}
 									helperText="Het gekoppelde YouTube-account moet de actieve livestream kunnen beheren."
 								/>
+								<TextField
+									label="YouTube-video-ID hoofdstream"
+									value={form.youtube_broadcast || ''}
+									onChange={(e) => change('youtube_broadcast', e.target.value.trim())}
+									helperText="Gebruik de video-ID achter watch?v=. Zonder ID wordt geen uitzending gekozen."
+								/>
 								<Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
 									<TextField
 										type="number"

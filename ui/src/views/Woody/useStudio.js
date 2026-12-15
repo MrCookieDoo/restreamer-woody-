@@ -8,7 +8,9 @@ export default function useStudio(restreamer) {
 	const mounted = React.useRef(true);
 	const pending = React.useRef(0);
 	const receive = React.useCallback((value) => {
-		setState((previous) => (previous && previous.revision > value.revision ? previous : { ...previous, ...value }));
+		setState((previous) =>
+			previous && (!value.instance || previous.instance === value.instance) && previous.revision > value.revision ? previous : { ...previous, ...value },
+		);
 	}, []);
 	const refresh = React.useCallback(async () => {
 		try {

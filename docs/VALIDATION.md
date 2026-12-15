@@ -204,3 +204,23 @@ lokale FFmpeg-versiefixture en uitgeschakelde lokale stale-watchdog blijven
 nodig voor host-FFmpeg 7.1.5; productiecode en de gepinde Dockerimages blijven
 daarvan gescheiden. De werking op de Windows-installatie moet na bijwerken nog
 worden bevestigd.
+
+## Scène-editor en platformmeldingen
+
+De lokale Linux-proef gebruikte de React-editor, FastAPI en GStreamer met
+synthetische bronnen. De 50 Python-tests omvatten onder meer herstel van
+opgeslagen scènes, de back-up van een v1-database, beeld en PCM-geluid bij een
+blokkering, een geüploade testclip en toegangscontrole op de nieuwe routes.
+De 96 React-tests zijn geslaagd. De TypeScript-controle en bot-tests omvatten
+ook de verwerking van voorbeeldberichten voor Twitch en YouTube.
+
+In Chromium is een tekstlaag boven zes testcamera’s versleept, opgeslagen en
+live gezet. De visuele testmelding kwam niet in de livewachtrij. De eerste
+korte proef met andere tests op dezelfde machine haalde circa 21 fps op de
+ruwe testuitgang. Een afzonderlijke proef met x264 naar een lokaal FLV-bestand
+haalde bij de eindmeting 25 fps zonder herstart of gemelde renderfout.
+FFprobe bevestigde H.264 op 1920 × 1080 en AAC-stereo op 48 kHz.
+
+Het programmavak in deze browserproef toonde meetgegevens. De proef omvatte
+geen volledige Docker Desktop-installatie, Core-publicatie naar een platform,
+OAuth-koppeling met echte accounts of duurtest op de uiteindelijke hardware.

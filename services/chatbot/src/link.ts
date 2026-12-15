@@ -16,7 +16,7 @@ if (!id || !secret) throw new Error(`Set ${prefix}_CLIENT_ID and ${prefix}_CLIEN
 const google = new OAuth2Client(id, secret, redirect);
 const url = platform === 'youtube'
   ? google.generateAuthUrl({ access_type: 'offline', prompt: 'consent', scope: ['https://www.googleapis.com/auth/youtube.force-ssl'], state: nonce })
-  : 'https://id.twitch.tv/oauth2/authorize?' + new URLSearchParams({ client_id: id, redirect_uri: redirect, response_type: 'code', scope: 'chat:read chat:edit', state: nonce });
+  : 'https://id.twitch.tv/oauth2/authorize?' + new URLSearchParams({ client_id: id, redirect_uri: redirect, response_type: 'code', scope: 'chat:read chat:edit moderator:read:followers channel:read:subscriptions bits:read', state: nonce });
 let used = false;
 const server = createServer(async (request, response) => {
   const callback = new URL(request.url || '/', redirect);

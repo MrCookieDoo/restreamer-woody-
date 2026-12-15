@@ -7,7 +7,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     gir1.2-gstreamer-1.0 gir1.2-gst-plugins-base-1.0 gir1.2-gst-rtsp-server-1.0 \
     ffmpeg gstreamer1.0-tools gstreamer1.0-x gstreamer1.0-plugins-base gstreamer1.0-plugins-good \
     gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly gstreamer1.0-libav \
-    fonts-dejavu-core && rm -rf /var/lib/apt/lists/* && \
+    tzdata fonts-dejavu-core && rm -rf /var/lib/apt/lists/* && \
     python3 -m venv --system-site-packages /opt/venv && \
     /opt/venv/bin/pip install --no-cache-dir -r requirements-dev.txt && \
     useradd --uid 10001 --create-home studio && mkdir /data && chown studio /data && chmod -R a+rX /app

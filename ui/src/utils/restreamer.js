@@ -224,7 +224,7 @@ class Restreamer {
 				headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
 				...(body === undefined ? {} : { body: JSON.stringify(body) }),
 				expect: 'json',
-				signal: AbortSignal.timeout(15000),
+				signal: AbortSignal.timeout(path === '/assets' ? 120000 : 15000),
 			});
 		// A Studio connection failure must stay inside Studio. The normal Core
 		// request wrapper marks the entire Restreamer UI disconnected on errors.

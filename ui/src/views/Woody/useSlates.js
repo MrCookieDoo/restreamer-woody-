@@ -9,7 +9,7 @@ export default function useSlates(restreamer, cameras) {
 			.map(([cid, camera]) => [cid, camera.slate_version]),
 	);
 	React.useEffect(() => {
-		let cancelled = false;
+		const task = { cancelled: false };
 		const manifest = Object.fromEntries(JSON.parse(versions));
 		cache.current = Object.fromEntries(Object.entries(cache.current).filter(([cid, image]) => manifest[cid] === image.version));
 		setImages({ ...cache.current });
@@ -18,14 +18,14 @@ export default function useSlates(restreamer, cameras) {
 			restreamer
 				.StudioRequest('GET', `/cameras/${cid}/slate`)
 				.then((image) => {
-					if (cancelled || image.version !== version) return;
+					if (task.cancelled || image.version !== version) return;
 					cache.current[cid] = image;
 					setImages({ ...cache.current });
 				})
 				.catch(() => {});
 		}
 		return () => {
-			cancelled = true;
+			task.cancelled = true;
 		};
 	}, [restreamer, versions]);
 	return images;

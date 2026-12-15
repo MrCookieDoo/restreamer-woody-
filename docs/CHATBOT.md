@@ -39,7 +39,11 @@ het `bot-data`-volume opgeslagen, niet in de repository. Refresh-tokens worden
 automatisch vernieuwd en teruggeschreven. Google-apps in teststatus kunnen tokens
 met een beperkte levensduur afgeven; configureer de OAuth-app voor blijvend gebruik.
 
-De Twitch-bot vraagt `chat:read chat:edit`. YouTube gebruikt `youtube.force-ssl`
+Voor Twitch vraagt de bot `chat:read`, `chat:edit`, `moderator:read:followers`,
+`channel:read:subscriptions` en `bits:read`. Koppel voor meldingen het account
+van de uitzender opnieuw als de oude toestemming alleen chat omvatte.
+De login moet overeenkomen met het opgegeven Twitch-kanaal.
+YouTube gebruikt `youtube.force-ssl`
 voor lezen en antwoorden. Het gekoppelde YouTube-account moet de bedoelde
 uitzending beheren; alleen een publieke kanaal-ID zonder accountkoppeling volstaat
 niet voor deze aansluiting.
@@ -49,6 +53,8 @@ niet voor deze aansluiting.
 1. Geef in **Regie** camera’s en scènes vrij met **Via chat**. Gebruik unieke,
    korte aliassen. Een scène moet ook uitsluitend chat-toegestane camera’s bevatten.
 2. Vul op de pagina **Chatbot** de Twitch-kanaalnaam en/of YouTube-kanaal-ID in.
+   Vul ook de video-ID van de gekozen YouTube-hoofduitzending in. Alleen daarvan
+   wordt de livechat gelezen. Vul bij een nieuwe uitzending de nieuwe ID in.
    Een leeg kanaal laat die platformaansluiting uit.
 3. Schakel chatbediening in en laat simulatiemodus eerst aan. Sla de instellingen op.
 4. Start de service:
@@ -79,6 +85,26 @@ per gebruiker dertig seconden. UI-bediening heeft geen chatwachttijd. Verbergen,
 vastzetten en het algemene wachtbeeld krijgen altijd voorrang. Chat kan geen
 camera vrijgeven, URL instellen, stream stoppen of streamkey lezen.
 
+## Meldingen zonder chatbediening
+
+Laat chatbediening uit als alleen meldingen gewenst zijn. Sla wel de kanaalgegevens
+op en start de chatbotservice. Gebruik bij een project dat met `-p woody-test`
+is gestart ook voor alle bovenstaande Docker-opdrachten `docker compose -p woody-test`.
+Zo blijven de profielservice en tokens bij de installatie op poort 8082.
+
+Zet onder **Studio → Meldingen** de platformmeldingen aan en sla op. Test eerst
+de visuele stijl met **Test alleen in voorbeeld**. Simulatiemodus voor commando’s
+heeft geen invloed op echte meldingen. Zie [Studio](STUDIO.md) voor de wachtrij.
+
+- Twitch gebruikt een uitgaande EventSub-WebSocket voor volgers, abonnementen,
+  cadeaus, bits en binnenkomende raids. Er is geen publieke callbackserver nodig.
+- YouTube leest Super Chats, Super Stickers, nieuwe leden, lidmaatschapscadeaus
+  en mijlpalen uit de geselecteerde livechat. Alleen berichten van na het verbinden
+  tellen. De lijst van maximaal vijftig recente openbare abonnees wordt apart
+  opgehaald, normaal elke twee minuten. De eerste meting vormt het startpunt.
+  Abonnementen zijn kanaalbreed, kunnen later verschijnen en kunnen ontbreken.
+  Privéabonnees blijven onzichtbaar. Bij een grote piek kunnen meldingen verloren gaan.
+
 ## Gedrag bij fouten
 
 Berichten ouder dan dertig seconden en geschiedenis van vóór de verbinding
@@ -87,7 +113,7 @@ na reconnect te voorkomen. De bot antwoordt alleen op geaccepteerde commando’s
 wanneer simulatiemodus uitstaat. Uitkomsten zijn terug te vinden onder recente
 opdrachten; volledige chatgeschiedenis wordt niet opgeslagen.
 
-YouTube ontdekt de actieve livechat, volgt `pollingIntervalMillis` en wacht bij
+YouTube controleert de gekozen uitzending en de kanaal-ID, volgt `pollingIntervalMillis` en wacht bij
 quota- of verbindingsfouten langer voordat het opnieuw probeert. Polling gebruikt
 API-quota; controleer de quota voor langdurige uitzendingen. Uitgeschakelde chat,
 geen actieve uitzending of verlopen rechten verschijnen als wacht-/foutstatus.

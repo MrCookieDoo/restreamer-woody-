@@ -30,14 +30,15 @@ niet. Bewaar `.env` niet in Git en deel het bestand niet in chat.
    worden server-side uit Core gelezen en versleuteld opgeslagen.
 3. Klik **Hoofdkanaal gereedmaken**. Dit maakt een normaal Restreamer-kanaal
    `Woody Hoofdstream`, plus de bestaande webplayer. Het vervangt geen kanalen.
-4. Wacht tot camera’s online zijn en kies **1 groot + 5 klein**. De uitgang start
-   veilig met een algemeen wachtbeeld. Het grote beeld levert het geluid.
+4. Kies in de [scène-editor](STUDIO.md) het sjabloon **1 groot en 5 klein**.
+   Wacht tot de camera’s online zijn. Controleer het ontwerp, kies **Neem live**
+   en luister naar het geluid van de hoofdcamera.
 5. Open **Open kanaal en publicaties** en voeg Twitch, YouTube of andere bestaande
    Restreamer-publicaties toe. De RTMP-streamkey blijft in de bestaande UI/Core.
 
 Het livebeeld staat bovenaan bij **Woody Hoofdstream**. De preview wacht totdat
 er een afspeelbare HLS-playlist is en probeert opnieuw na een afspeelfout of
-stilgevallen afspeelklok. Bij **Camera kiezen · momentopnamen** eronder staan
+stilgevallen afspeelklok. Bij **Snelle camerawissel · momentopnamen** eronder staan
 foto's voor de bediening; deze vernieuwen elke vijf seconden.
 **Encoder: … / 25 fps** toont de gemeten H.264-uitgang naast de ingestelde
 beeldsnelheid. Een groene mixerstatus alleen bewijst geen vloeiende aflevering.

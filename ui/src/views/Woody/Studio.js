@@ -22,6 +22,7 @@ import {
 import VideocamIcon from '@mui/icons-material/Videocam';
 import PauseIcon from '@mui/icons-material/Pause';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
+import Editor from './Editor';
 import ProgramPreview from './ProgramPreview';
 import useStudio from './useStudio';
 import useSlates from './useSlates';
@@ -200,6 +201,52 @@ export default function Studio({ restreamer }) {
 	if (!state) return <Box sx={{ p: 4 }}>{error ? <Alert severity="error">{error}</Alert> : <CircularProgress />}</Box>;
 	const { program, cameras, rotation } = state;
 	const list = Object.entries(cameras);
+	const live = (
+		<Card>
+			<CardContent>
+				<Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1} mb={2}>
+					<Typography variant="h6">Woody Hoofdstream</Typography>
+					<Button variant="outlined" disabled={busy} onClick={provision}>
+						Hoofdkanaal gereedmaken
+					</Button>
+				</Stack>
+				<Box
+					data-testid="program-preview"
+					sx={{
+						position: 'relative',
+						width: '100%',
+						aspectRatio: '16 / 9',
+						overflow: 'hidden',
+						bgcolor: 'black',
+						'& > .MuiGrid-root': { m: 0, width: '100%' },
+						'& [data-vjs-player]': { width: '100%' },
+					}}
+				>
+					<ProgramPreview key={previewVersion} source={restreamer.GetChannelAddress('hls+memfs', state.program_channel_id)} />
+				</Box>
+				<Stack direction="row" flexWrap="wrap" gap={1} mt={2}>
+					<Button variant="contained" disabled={busy} onClick={() => patchProgram({ safe: false, layout: 'six' })}>
+						{state.assets ? 'Direct 1 + 5' : '1 groot + 5 klein'}
+					</Button>
+					<Button variant="outlined" disabled={busy} onClick={() => patchProgram({ safe: false, layout: 'full' })}>
+						{state.assets ? 'Direct volledig scherm' : 'Volledig scherm'}
+					</Button>
+					<Button variant="outlined" disabled={busy} onClick={() => patchProgram({ pinned: !program.pinned })}>
+						{program.pinned ? 'Vrijgeven' : 'Vastzetten'}
+					</Button>
+					<Button color="error" variant="contained" onClick={() => patchProgram({ safe: true })}>
+						Alles naar wachtbeeld
+					</Button>
+				</Stack>
+				<Button variant="outlined" href={`#/${state.program_channel_id}`} sx={{ mt: 2, mr: 1 }}>
+					Open kanaal en publicaties
+				</Button>
+				<Button variant="outlined" onClick={() => setPreviewVersion((v) => v + 1)} sx={{ mt: 2 }}>
+					Preview vernieuwen
+				</Button>
+			</CardContent>
+		</Card>
+	);
 	return (
 		<Box
 			data-woody-page="studio"
@@ -215,12 +262,15 @@ export default function Studio({ restreamer }) {
 			<Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={2} mb={3}>
 				<Box>
 					<Typography variant="h4">Studio</Typography>
-					<Typography color="text.secondary">Eén uitzending · tot 13 camera’s · geluid volgt het grote beeld</Typography>
+					<Typography color="text.secondary">Eén uitzending · tot 13 camera’s · één hoofdstream met audiomixer</Typography>
 				</Box>
 				<Stack direction="row" flexWrap="wrap" useFlexGap spacing={1}>
 					<Chip label={`Mixer: ${state.engine?.state || 'onbekend'}`} color={state.engine?.state === 'running' ? 'success' : 'warning'} />
 					{state.engine?.output_fps !== undefined && (
-						<Chip label={`Encoder: ${state.engine.output_fps} / ${state.engine.fps} fps`} color={state.engine.output_fps >= state.engine.fps * 0.85 ? 'success' : 'warning'} />
+						<Chip
+							label={`Encoder: ${state.engine.output_fps} / ${state.engine.fps} fps`}
+							color={state.engine.output_fps >= state.engine.fps * 0.85 ? 'success' : 'warning'}
+						/>
 					)}
 					<Button href="#/" variant="outlined">
 						Naar Restreamer
@@ -230,6 +280,11 @@ export default function Studio({ restreamer }) {
 					</Button>
 				</Stack>
 			</Stack>
+			{!!state.engine?.render_errors && (
+				<Alert severity="error">
+					De mixer heeft {state.engine.render_errors} beeld- of geluidsblokken moeten vervangen. Controleer je bronnen en mediabestanden.
+				</Alert>
+			)}
 			{(error || actionError) && (
 				<Alert severity="error" sx={{ mb: 2 }}>
 					{error || actionError}
@@ -250,59 +305,23 @@ export default function Studio({ restreamer }) {
 					Koppel hieronder eerst een bestaand camerakanaal aan Studio. Maak daarna het hoofdkanaal gereed en kies een indeling.
 				</Alert>
 			)}
+			{state.assets && <Editor {...{ state, restreamer, request, live, busy }} />}
 			<Grid container spacing={3}>
 				<Grid item xs={12} md={8}>
-					<Card>
-						<CardContent>
-							<Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1} mb={2}>
-								<Typography variant="h6">Woody Hoofdstream</Typography>
-								<Button variant="outlined" disabled={busy} onClick={provision}>
-									Hoofdkanaal gereedmaken
-								</Button>
-							</Stack>
-							<Box
-								data-testid="program-preview"
-								sx={{
-									position: 'relative',
-									width: '100%',
-									aspectRatio: '16 / 9',
-									overflow: 'hidden',
-									bgcolor: 'black',
-									'& > .MuiGrid-root': { m: 0, width: '100%' },
-									'& [data-vjs-player]': { width: '100%' },
-								}}
-							>
-								<ProgramPreview key={previewVersion} source={restreamer.GetChannelAddress('hls+memfs', state.program_channel_id)} />
-							</Box>
-							<Stack direction="row" flexWrap="wrap" gap={1} mt={2}>
-								<Button variant="contained" disabled={busy} onClick={() => patchProgram({ safe: false, layout: 'six' })}>
-									1 groot + 5 klein
-								</Button>
-								<Button variant="outlined" disabled={busy} onClick={() => patchProgram({ safe: false, layout: 'full' })}>
-									Volledig scherm
-								</Button>
-								<Button variant="outlined" disabled={busy} onClick={() => patchProgram({ pinned: !program.pinned })}>
-									{program.pinned ? 'Vrijgeven' : 'Vastzetten'}
-								</Button>
-								<Button color="error" variant="contained" onClick={() => patchProgram({ safe: true })}>
-									Alles naar wachtbeeld
-								</Button>
-							</Stack>
-							<Button variant="outlined" href={`#/${state.program_channel_id}`} sx={{ mt: 2, mr: 1 }}>
-								Open kanaal en publicaties
-							</Button>
-							<Button variant="outlined" onClick={() => setPreviewVersion((v) => v + 1)} sx={{ mt: 2 }}>
-								Preview vernieuwen
-							</Button>
-						</CardContent>
-					</Card>
+					{!state.assets && live}
 					<Card sx={{ mt: 3 }}>
 						<CardContent>
 							<Stack direction="row" justifyContent="space-between" flexWrap="wrap" gap={1} mb={2}>
-								<Typography variant="h6">Camera kiezen · momentopnamen</Typography>
+								<Typography variant="h6">Snelle camerawissel · momentopnamen</Typography>
 								<Chip
 									size="small"
-									label={program.pinned ? 'Vastgezet' : rotation.enabled ? `Wissel over ${program.next_switch_in}s` : 'Handmatige regie'}
+									label={
+										program.pinned
+											? 'Vastgezet'
+											: rotation.enabled && (!program.composition || program.composition.rotate)
+												? `Wissel over ${program.next_switch_in}s`
+												: 'Handmatige regie'
+									}
 								/>
 							</Stack>
 							<CameraBoard
@@ -318,7 +337,8 @@ export default function Studio({ restreamer }) {
 								disabled={busy}
 							/>
 							<Typography variant="caption" color="text.secondary">
-								Deze foto’s vernieuwen elke vijf seconden. Klik op een klein kader om die camera groot te zetten. Bekijk het livebeeld hierboven.
+								Deze foto’s vernieuwen elke vijf seconden. Klik op een klein kader om die camera groot te zetten. Bekijk het livebeeld
+								hierboven.
 							</Typography>
 						</CardContent>
 					</Card>
@@ -382,33 +402,35 @@ export default function Studio({ restreamer }) {
 					<Card sx={{ mt: 3 }}>
 						<CardContent>
 							<Typography variant="h6" mb={2}>
-								Scènes
+								Snelkeuzes
 							</Typography>
 							<Stack spacing={1}>
-								{Object.values(state.scenes).map((s) => (
-									<Stack key={s.alias} direction="row" spacing={1}>
-										<Button
-											variant="outlined"
-											sx={{ flex: 1, justifyContent: 'flex-start' }}
-											disabled={busy}
-											onClick={() => request('POST', `/scenes/${s.alias}/apply`)}
-										>
-											{s.name}
-										</Button>
-										<Button variant="outlined" size="small" onClick={() => setScene({ ...s })}>
-											Bewerk
-										</Button>
-										<Button
-											variant="outlined"
-											size="small"
-											color="error"
-											disabled={busy}
-											onClick={() => request('DELETE', `/scenes/${s.alias}`)}
-										>
-											Wis
-										</Button>
-									</Stack>
-								))}
+								{Object.values(state.scenes)
+									.filter((s) => !s.composition)
+									.map((s) => (
+										<Stack key={s.alias} direction="row" spacing={1}>
+											<Button
+												variant="outlined"
+												sx={{ flex: 1, justifyContent: 'flex-start' }}
+												disabled={busy}
+												onClick={() => request('POST', `/scenes/${s.alias}/apply`)}
+											>
+												{s.name}
+											</Button>
+											<Button variant="outlined" size="small" onClick={() => setScene({ ...s })}>
+												Bewerk
+											</Button>
+											<Button
+												variant="outlined"
+												size="small"
+												color="error"
+												disabled={busy}
+												onClick={() => request('DELETE', `/scenes/${s.alias}`)}
+											>
+												Wis
+											</Button>
+										</Stack>
+									))}
 							</Stack>
 							<Button
 								variant="outlined"
@@ -560,7 +582,7 @@ export default function Studio({ restreamer }) {
 						<TextField label="Chatalias" value={scene?.alias || ''} onChange={(e) => setScene({ ...scene, alias: e.target.value })} />
 						<TextField select label="Indeling" value={scene?.layout || 'six'} onChange={(e) => setScene({ ...scene, layout: e.target.value })}>
 							{[
-								['six', '1 groot + 5 klein'],
+								['six', '{state.assets?"Direct 1 + 5":"1 groot + 5 klein"}'],
 								['full', 'Volledig scherm'],
 								['safe', 'Wachtbeeld'],
 							].map(([v, text]) => (

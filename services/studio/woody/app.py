@@ -232,7 +232,7 @@ def create_app(settings=None, *, engine_factory=None, core_factory=Core):
     @app.get(prefix + "/bot/config", dependencies=[Depends(bot)])
     def bot_config():
         with controller.lock:
-            return dict(controller.data["chat"])
+            return dict(controller.data["chat"],alerts_enabled=controller.data["alerts"]["enabled"])
 
     @app.post(prefix + "/bot/command", dependencies=[Depends(bot)])
     def bot_command(body: ChatCommand):
@@ -257,4 +257,6 @@ def create_app(settings=None, *, engine_factory=None, core_factory=Core):
                 controller.add_camera({"channel_id": cid, "alias": f"demo-{i + 1}", "chat_enabled": True}, f"Demo {i + 1}", f"test://{i}")
             return studio_state()
 
+    from .editor import install
+    install(app,prefix,controller,engine,admin,bot,studio_state)
     return app
